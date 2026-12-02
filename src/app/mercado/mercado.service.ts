@@ -1,7 +1,14 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams, httpResource } from '@angular/common/http';
-import { Observable, catchError, map, throwError } from 'rxjs';
-import { ListaProductos, Producto, UMBRAL_REPONER } from './producto';
+import { Observable, catchError, map, tap, throwError } from 'rxjs';
+import {
+  CambiosProducto,
+  ListaProductos,
+  NuevoProducto,
+  Producto,
+  ProductoEliminado,
+  UMBRAL_REPONER,
+} from './producto';
 
 // T09: URL base en una constante; ningún componente la repite.
 export const API = 'https://dummyjson.com';
@@ -85,5 +92,46 @@ export class MercadoService {
     return this.http
       .get<Producto>(`${API}/products/${id}`)
       .pipe(map(soloProducto), catchError(manejar));
+  }
+
+  // ---- Escrituras: la API las simula, así que el estado local se actualiza con la respuesta ----
+  crear(p: NuevoProducto): Observable<Producto> {
+    return this.http
+      .post<Producto>(`${API}/products/add`, { ...p, category: CATEGORIA })
+      .pipe(
+        map(soloProducto),
+        tap(creado => this.editarLocal(lista => [...lista, creado])),
+        catchError(manejar),
+      );
+  }
+
+  cambiar(id: number, cambios: CambiosProducto): Observable<Producto> {
+    return this.http
+      .patch<Producto>(`${API}/products/${id}`, cambios)
+      .pipe(
+        map(soloProducto),
+        tap(nuevo => this.editarLocal(lista => lista.map(p => (p.id === nuevo.id ? nuevo : p)))),
+        catchError(manejar),
+      );
+  }
+
+  eliminar(id: number): Observable<ProductoEliminado> {
+    return this.http
+      .delete<ProductoEliminado>(`${API}/products/${id}`)
+      .pipe(
+        tap(r => {
+          if (r.isDeleted) this.editarLocal(lista => lista.filter(p => p.id !== r.id));
+        }),
+        catchError(manejar),
+      );
+  }
+
+  /** Escribe sobre el valor del httpResource (queda en estado 'local' hasta un reload). */
+  private editarLocal(f: (lista: Producto[]) => Producto[]): void {
+    this.listado.value.update(v => {
+      if (!v) return v;
+      const products = f(v.products);
+      return { ...v, products, total: products.length };
+    });
   }
 }

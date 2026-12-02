@@ -7,6 +7,22 @@
   <a routerLink="/mercado/buscar">Buscar y ordenar →</a>
 </nav>
 
+<section class="tarjeta">
+  <h3>Alta de producto</h3>
+  <form class="fila-form" [formGroup]="alta" (ngSubmit)="crear()">
+    <label>Nombre <input formControlName="title" placeholder="Guayaba" /></label>
+    <label>Precio <input formControlName="price" type="number" step="0.01" min="0" placeholder="2.50" /></label>
+    <label>Stock <input formControlName="stock" type="number" min="0" placeholder="40" /></label>
+    <button type="submit" [disabled]="alta.invalid || ocupado() === 'alta' || !servicio.listado.hasValue()">
+      {{ ocupado() === 'alta' ? 'Guardando…' : 'Agregar' }}
+    </button>
+  </form>
+</section>
+
+@if (aviso(); as a) {
+  <p [class]="a.tipo" role="status">{{ a.texto }}</p>
+}
+
 @if (servicio.listado.isLoading()) {
   <p class="cargando">Cargando…</p>
 } @else if (servicio.errorListado()) {
@@ -21,8 +37,17 @@
       <li>
         <div>
           <a [routerLink]="['/mercado', p.id]">{{ p.title }}</a>
-          <span class="dato"> · {{ p.price }} · stock {{ p.stock }}</span>
+          <span class="dato"> · {{ p.price }} · stock {{ p.stock }} · id {{ p.id }}</span>
           @if (p.stock < umbral) { <span class="reponer">Reponer</span> }
+        </div>
+        <div class="acciones">
+          <input #s type="number" min="0" [value]="p.stock" [attr.aria-label]="'Stock de ' + p.title" />
+          <button type="button" [disabled]="ocupado() === p.id" (click)="cambiarStock(p.id, s.value)">
+            Guardar
+          </button>
+          <button type="button" class="peligro" [disabled]="ocupado() === p.id" (click)="eliminar(p.id)">
+            Eliminar
+          </button>
         </div>
       </li>
     } @empty {
