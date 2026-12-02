@@ -1,10 +1,15 @@
 <div class="cabecera">
   <h2>Mercado · groceries</h2>
-  <span class="contador">Reponer: {{ servicio.reponer() }}</span>
+  <!-- Sin datos (cargando o con error) no hay conteo que mostrar. -->
+  <span class="contador">Reponer: {{ servicio.listado.hasValue() ? servicio.reponer() : '—' }}</span>
 </div>
 
 <nav class="submenu">
   <a routerLink="/mercado/buscar">Buscar y ordenar →</a>
+  <!-- Vuelve a pedir el listado al servidor; descarta los cambios locales simulados. -->
+  <button type="button" [disabled]="servicio.listado.isLoading()" (click)="aviso.set(null); servicio.listado.reload()">
+    Recargar
+  </button>
 </nav>
 
 <section class="tarjeta">

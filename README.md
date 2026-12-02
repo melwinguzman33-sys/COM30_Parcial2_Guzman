@@ -1,4 +1,4 @@
-# COM30 · Talleres 06, 07 y 08 · Mesa de ayuda de TI
+# COM30 · Talleres 06, 07, 08 y 09 · Mesa de ayuda de TI
 
 **Autor:** Melwin David Guzmán Guzmán
 **Curso:** COM30 Programación con Frameworks para Web · 2026-III · Institución Universitaria de Barranquilla
@@ -7,12 +7,45 @@
 
 E1 · Mesa de ayuda de TI. Aplicación para registrar y gestionar solicitudes de soporte
 (solicitante, correo institucional, categoría, prioridad, descripción, impacto y equipos afectados).
-Los datos viven en memoria, en `RegistroService` (signal). No se usa HttpClient ni guards.
+Los datos de las solicitudes viven en memoria, en `RegistroService` (signal). La sección `/mercado`
+(Taller 09) consume la API pública https://dummyjson.com con HttpClient.
 
 - **Taller 06:** formulario reactivo con validadores propios y de grupo, FormArray de equipos,
   servicio con signals, listado con `@for`/`@empty` y resumen con `@defer`.
 - **Taller 07:** búsqueda reactiva sobre las solicitudes (componente `src/app/busqueda`).
 - **Taller 08:** rutas y navegación con Angular Router (ver la tabla de rutas).
+- **Taller 09:** sección `/mercado`, CRUD de la categoría groceries contra DummyJSON con HttpClient.
+
+## Taller 09 · Mercado: CRUD contra una API con HttpClient
+
+Sección `/mercado` cargada con `loadChildren` (`src/app/mercado/mercado.routes.ts`).
+
+| Ruta | Componente | Qué hace |
+|---|---|---|
+| `/mercado` | `MercadoListado` | Listado con `httpResource` (cargando, error, vacío, datos), contador «Reponer» con `computed`, alta (POST), cambio de stock (PATCH), eliminación (DELETE) y botón Recargar |
+| `/mercado/buscar` | `MercadoBusqueda` | Búsqueda `q` y orden `sortBy`/`order`/`limit` con `HttpParams` (get + subscribe) |
+| `/mercado/:id` | `MercadoDetalle` | Detalle con `get<Producto>` tipado; el 404 se muestra como mensaje dentro de la tarjeta |
+
+- `provideHttpClient()` en `app.config.ts`; URL base en la constante `API` de `mercado.service.ts`.
+- `MercadoService` es la única puerta a la API: ningún componente inyecta `HttpClient`.
+- Errores tratados en el servicio con `catchError` + `mensajeDe()`: status 0 (sin conexión), 404 y ≥ 500.
+- La API simula las escrituras: el estado local (valor del `httpResource`) se actualiza con la respuesta
+  del servidor; una recarga devuelve los datos originales.
+
+### Casos de prueba (tabla B, obtenidos el 2 de diciembre de 2026)
+
+| Caso | Obtenido |
+|---|---|
+| C1 | «Cargando…» y luego 27 productos; primero Apple · 1.99 · stock 8 |
+| C2 | Reponer: 3 (Apple 8, Eggs 9, Green Chili Pepper 3); Cooking Oil (10) no entra |
+| C3 | «pepper»: 2 — Green Bell Pepper 1.29, Green Chili Pepper 0.99 |
+| C4 | «zzz»: 0 resultado(s) — «Sin coincidencias para «zzz».» (200, total 0) |
+| C5 | Protein Powder 19.99 · Fish Steak 14.99 · Beef Steak 12.99 |
+| C6 | Green Chili Pepper · 0.99 · stock 3 · Reponer |
+| C7 | GET 404; «No encontrado (404): Product with id '999' not found» |
+| C8 | POST 201, id 195; 28 productos |
+| C9 | PATCH 200, stock 20; Reponer: 2 |
+| C10 | DELETE 200, isDeleted: true; 27 productos |
 
 ## Taller 08 · Rutas y navegación
 
