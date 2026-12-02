@@ -23,5 +23,10 @@ export const routes: Routes = [
   },
   { path: 'taller2', component: Taller2, title: 'Parcial 2 · Mesa de ayuda TI' },
   { path: 'taller2/detalle/:codigo', component: DetalleTaller2, title: 'Detalle Parcial 2 · Mesa de ayuda TI' },
+  // T09: sección /mercado cargada con loadChildren (chunk propio).
+  {
+    path: 'mercado',
+    loadChildren: () => import('./mercado/mercado.routes').then(m => m.MERCADO_ROUTES),
+  },
   { path: '**', component: NoEncontrada, title: 'Página no encontrada · Mesa de ayuda TI' },
 ];

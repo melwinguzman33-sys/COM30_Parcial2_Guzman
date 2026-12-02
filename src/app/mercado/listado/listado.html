@@ -1,0 +1,32 @@
+<div class="cabecera">
+  <h2>Mercado · groceries</h2>
+  <span class="contador">Reponer: {{ servicio.reponer() }}</span>
+</div>
+
+<nav class="submenu">
+  <a routerLink="/mercado/buscar">Buscar y ordenar →</a>
+</nav>
+
+@if (servicio.listado.isLoading()) {
+  <p class="cargando">Cargando…</p>
+} @else if (servicio.errorListado()) {
+  <div class="error">
+    {{ servicio.errorListado() }}
+    <button type="button" (click)="servicio.listado.reload()">Reintentar</button>
+  </div>
+} @else {
+  <p class="dato">{{ servicio.productos().length }} productos</p>
+  <ul class="lista">
+    @for (p of servicio.productos(); track p.id) {
+      <li>
+        <div>
+          <a [routerLink]="['/mercado', p.id]">{{ p.title }}</a>
+          <span class="dato"> · {{ p.price }} · stock {{ p.stock }}</span>
+          @if (p.stock < umbral) { <span class="reponer">Reponer</span> }
+        </div>
+      </li>
+    } @empty {
+      <li class="vacio">No hay productos en la categoría.</li>
+    }
+  </ul>
+}
