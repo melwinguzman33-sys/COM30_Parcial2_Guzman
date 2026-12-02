@@ -1,0 +1,22 @@
+<section class="tarjeta">
+  @if (cargando()) {
+    <p class="cargando">Cargando producto {{ id() }}…</p>
+  } @else if (error()) {
+    <h2>Producto {{ id() }}</h2>
+    <p class="error">{{ error() }}</p>
+  } @else if (producto(); as p) {
+    <div class="cabecera">
+      <h2>{{ p.title }}</h2>
+      @if (p.stock < umbral) { <span class="reponer">Reponer</span> }
+    </div>
+    <dl>
+      <dt>Id</dt><dd>{{ p.id }}</dd>
+      <dt>Precio</dt><dd>{{ p.price }}</dd>
+      <dt>Stock</dt><dd>{{ p.stock }}</dd>
+    </dl>
+  }
+
+  <nav class="submenu">
+    <a routerLink="/mercado">← Volver al mercado</a>
+  </nav>
+</section>

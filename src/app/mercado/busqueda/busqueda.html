@@ -1,0 +1,73 @@
+<div class="cabecera">
+  <h2>Buscar y ordenar</h2>
+  <nav class="submenu"><a routerLink="/mercado">← Volver al mercado</a></nav>
+</div>
+
+<section class="tarjeta">
+  <h3>Búsqueda (q)</h3>
+  <form class="fila-form" (submit)="$event.preventDefault(); buscar(q.value)">
+    <label>Texto <input #q name="q" placeholder="pepper" /></label>
+    <button type="submit" [disabled]="busqueda().cargando">Buscar</button>
+  </form>
+
+  @if (busqueda().cargando) {
+    <p class="cargando">Cargando…</p>
+  } @else if (busqueda().error) {
+    <p class="error">{{ busqueda().error }}</p>
+  } @else if (busqueda().resultado; as r) {
+    <p class="dato">«{{ ultimaBusqueda() }}»: {{ r.total }} resultado(s)</p>
+    <ul class="lista">
+      @for (p of r.products; track p.id) {
+        <li>
+          <div>
+            <a [routerLink]="['/mercado', p.id]">{{ p.title }}</a>
+            <span class="dato"> · {{ p.price }} · stock {{ p.stock }}</span>
+            @if (p.stock < umbral) { <span class="reponer">Reponer</span> }
+          </div>
+        </li>
+      } @empty {
+        <li class="vacio">Sin coincidencias para «{{ ultimaBusqueda() }}».</li>
+      }
+    </ul>
+  }
+</section>
+
+<section class="tarjeta">
+  <h3>Orden (sortBy, order, limit)</h3>
+  <form class="fila-form" (submit)="$event.preventDefault(); ordenar(campo.value, sentido.value, limite.value)">
+    <label>Campo
+      <select #campo name="sortBy">
+        <option value="price">precio</option>
+        <option value="title">nombre</option>
+        <option value="stock">stock</option>
+      </select>
+    </label>
+    <label>Sentido
+      <select #sentido name="order">
+        <option value="desc">descendente</option>
+        <option value="asc">ascendente</option>
+      </select>
+    </label>
+    <label>Cantidad <input #limite name="limit" type="number" min="1" value="3" /></label>
+    <button type="submit" [disabled]="orden().cargando">Ordenar</button>
+  </form>
+
+  @if (orden().cargando) {
+    <p class="cargando">Cargando…</p>
+  } @else if (orden().error) {
+    <p class="error">{{ orden().error }}</p>
+  } @else if (orden().resultado; as r) {
+    <ol class="lista">
+      @for (p of r.products; track p.id) {
+        <li>
+          <div>
+            <a [routerLink]="['/mercado', p.id]">{{ p.title }}</a>
+            <span class="dato"> · {{ p.price }} · stock {{ p.stock }}</span>
+          </div>
+        </li>
+      } @empty {
+        <li class="vacio">Sin productos.</li>
+      }
+    </ol>
+  }
+</section>
